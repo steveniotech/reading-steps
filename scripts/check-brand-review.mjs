@@ -66,7 +66,14 @@ async function runChecks() {
 
   // 6. Before baseline
   const beforeRes = await requestMock('GET', '/before/reading-steps/');
-  assert.equal(beforeRes.status, 200);
+  const baseline=path.join(root,'.local/brand-review/before/index.html');
+  if (fs.existsSync(baseline)) {
+    assert.equal(beforeRes.status, 200);
+    assert.deepEqual(Buffer.from(beforeRes.body),fs.readFileSync(baseline));
+  } else {
+    assert.equal(beforeRes.status,404);
+    console.log('Historical screenshot source not present in this checkout.');
+  }
 
   // 7. Private path rejection
   const privRes = await requestMock('GET', '/reading-steps/private/');
